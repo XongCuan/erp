@@ -1,0 +1,81 @@
+@extends('cms.layouts.datatable')
+
+@section('title', trans('Đơn vị'))
+
+@section('datatable')
+    <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn small btn-primary" id="btn-toggle-search">
+                    <i class="ti ti-search"></i> Tìm kiếm
+                </button>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ route('cms.unit.create') }}" class="btn small btn-primary">
+                    <i class="ti ti-plus"></i> Nhập ĐƠN VỊ
+                </a>
+            </div>
+        </div>
+        
+        <div id="filter-form" style="display: none; background: white; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="filter_name" class="form-label">Đơn vị:</label>
+                    <input type="text" class="form-control" id="filter_name" name="filter_name" placeholder="Nhập đơn vị...">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <button type="button" class="btn small btn-primary" id="btn-search">
+                        <i class="ti ti-search"></i> Tìm
+                    </button>
+                    <button type="button" class="btn small btn-secondary" id="btn-clear-search">
+                        <i class="ti ti-x"></i> Xóa tìm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-responsive position-relative">
+        {!! $dataTable->table(['class' => 'table table-bordered'], true) !!}
+    </div>
+@endsection
+
+@push('js')
+<script>
+$(document).ready(function() {
+    var tableId = '{{ $dataTable->getTableAttribute('id') }}';
+    var datatable = window.LaravelDataTables[tableId];
+    var originalUrl = datatable.ajax.url();
+    
+    $('#btn-toggle-search').on('click', function() {
+        $('#filter-form').slideToggle();
+    });
+    
+    $('#btn-search').on('click', function() {
+        var name = $('#filter_name').val();
+        
+        var params = [];
+        if (name) params.push('filter_name=' + encodeURIComponent(name));
+        
+        var newUrl = originalUrl;
+        if (params.length > 0) {
+            var separator = originalUrl.indexOf('?') > -1 ? '&' : '?';
+            newUrl = originalUrl.split('?')[0] + separator + params.join('&');
+        } else {
+            newUrl = originalUrl.split('?')[0];
+        }
+        
+        datatable.ajax.url(newUrl).load();
+    });
+    
+    $('#btn-clear-search').on('click', function() {
+        $('#filter_name').val('');
+        datatable.ajax.url(originalUrl.split('?')[0]).load();
+    });
+});
+</script>
+@endpush
+
+
